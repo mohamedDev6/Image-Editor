@@ -114,12 +114,8 @@ reset.addEventListener("click", () => {
     applyFilters();
 });
 
-// Rotate image by 90 degrees
-rotate.addEventListener("click", () => {
-    if (!img.src) return;
-
-    rotation = (rotation + 90) % 360;
-
+// Update canvas size on window resize
+function updateCanvasSize() {
     if (rotation === 90 || rotation === 270) {
         canvas.width = img.naturalHeight;
         canvas.height = img.naturalWidth;
@@ -127,6 +123,15 @@ rotate.addEventListener("click", () => {
         canvas.width = img.naturalWidth;
         canvas.height = img.naturalHeight;
     }
+}
+
+// Rotate image by 90 degrees
+rotate.addEventListener("click", () => {
+    if (!img.src) return;
+
+    rotation = (rotation + 90) % 360;
+
+    updateCanvasSize();
 
     applyFilters();
 });
@@ -148,12 +153,20 @@ function showOriginal() {
 
     ctx.filter = "none";
 
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 }
 
 preview.addEventListener("mousedown", showOriginal);
 preview.addEventListener("touchstart", showOriginal);
 
-preview.addEventListener("mouseup", applyFilters);
-preview.addEventListener("mouseleave", applyFilters);
-preview.addEventListener("touchend", applyFilters);
+function restorePreview() {
+    updateCanvasSize();
+    applyFilters();
+}
+
+preview.addEventListener("mouseup", restorePreview);
+preview.addEventListener("mouseleave", restorePreview);
+preview.addEventListener("touchend", restorePreview);
